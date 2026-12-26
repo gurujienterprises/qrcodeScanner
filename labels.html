@@ -1,44 +1,43 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Barcode Labels</title>
-<style>
-  body{font-family:Arial,sans-serif;margin:16px}
-  textarea{width:100%;height:160px}
-  #out{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-  .label{border:1px dashed #999;padding:6px;text-align:center;font-size:11px;width:240px;break-inside:avoid}
-  .label svg{max-width:100%}
-  @media print{.no-print{display:none}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Barcode Labels</title>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 12px; }
+    textarea { width: 100%; height: 140px; }
+    #labels { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .label { width: 60mm; border: 1px dashed #bbb; text-align: center; padding: 4px; font-size: 11px; break-inside: avoid; }
+    .label svg { max-width: 100%; }
+    @media print { .no-print { display: none; } }
+  </style>
 </head>
 <body>
-<div class="no-print">
-  <h3>One item per line: SKU, item name (name is optional)</h3>
-  <textarea id="list" placeholder="SKU001, Item name"></textarea><br>
-  <button onclick="make()">Create labels</button>
-  <button onclick="window.print()">Print</button>
-</div>
-<div id="out"></div>
-
-<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <div class="no-print">
+    <p>One item per line: <b>SKU, item name</b></p>
+    <textarea id="input" placeholder="SKU001, Item name"></textarea>
+    <button onclick="make()">Make labels</button>
+    <button onclick="window.print()">Print</button>
+  </div>
+  <div id="labels"></div>
 <script>
   function make() {
-    const out = document.getElementById('out');
-    out.innerHTML = '';
-    document.getElementById('list').value.split('\n').forEach(line => {
-      const parts = line.split(/[,\t]/);
-      const sku = parts[0].trim();
+    const box = document.getElementById('labels');
+    box.innerHTML = '';
+    document.getElementById('input').value.split('\n').forEach(row => {
+      const parts = row.split(/[,\t]/);
+      const sku = parts.shift().trim();
       if (!sku) return;
-      const d = document.createElement('div');
-      d.className = 'label';
+      const label = document.createElement('div');
+      label.className = 'label';
       const name = document.createElement('div');
-      name.textContent = parts.slice(1).join(',').trim();
+      name.textContent = parts.join(', ').trim();
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      d.append(name, svg);
-      out.appendChild(d);
-      try { JsBarcode(svg, sku, { format: 'CODE128', height: 50, width: 1.6, fontSize: 13 }); }
+      label.append(name, svg);
+      box.appendChild(label);
+      try { JsBarcode(svg, sku, { format: 'CODE128', height: 45, width: 1.6, fontSize: 12, margin: 4 }); }
       catch (e) { name.textContent = 'Cannot make barcode for: ' + sku; }
     });
   }
